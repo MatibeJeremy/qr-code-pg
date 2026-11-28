@@ -25,9 +25,6 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Setup pnpm
-        uses: npm/action-setup@v4
-
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
@@ -35,34 +32,16 @@ jobs:
           cache: "npm"
 
       - name: Install dependencies
-        run: npm run install --frozen-lockfile
+        run: npm ci
 
       - name: Run linter
         run: npm run lint
 
       - name: Run TypeScript check
-        run: npm exec -- tsc --noEmit 
+        run: npm exec -- tsc --noEmit
 
       - name: Verify Docker build
         uses: docker/build-push-action@v6
         with:
           context: .
           push: false
-
-  # deploy-render:
-  #   name: Deploy to Render
-  #   needs: verify-and-build
-  #   if: github.event_name == 'push' && github.ref == 'refs/heads/feat/launch'
-  #   runs-on: ubuntu-latest
-
-  #   steps:
-  #     - name: Trigger Render deployment
-  #       uses: JorgeLNJunior/render-deploy@v1.5.0
-  #       with:
-  #         service_id: ${{ secrets.RENDER_SERVICE_ID }}
-  #         api_key: ${{ secrets.RENDER_API_KEY }}
-  #         ref: ${{ github.sha }}
-  #         wait_deploy: true
-  #         github_deployment: true
-  #         deployment_environment: launch-preview
-  #         github_token: ${{ secrets.GITHUB_TOKEN }}
